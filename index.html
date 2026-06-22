@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ripplet — Find Your Crew</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800;1,900&display=swap" rel="stylesheet">
+  <style>
+    /* ── Reset ── */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ── Full-bleed background photo ── */
+    .bg {
+      position: fixed;
+      inset: 0;
+      background-image: url('background.jpg');
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      /*
+       * Fallback gradient: approximates the photo palette
+       * (light concrete top → dark teal water bottom)
+       * so the layout reads clearly even without the image file.
+       */
+      background-color: #c4c8c3;
+      background-image: url('background.jpg'),
+        linear-gradient(
+          to bottom,
+          #d6d9d4 0%,
+          #c8ccc6 32%,
+          #1f3d3a 40%,
+          #0e2828 58%,
+          #071818 100%
+        );
+      z-index: 0;
+    }
+
+    /*
+     * Cinematic overlay:
+     *   • Radial gradient in the upper-left gives white text legibility
+     *     without obscuring the people on the right.
+     *   • A gentle bottom vignette adds depth and anchors the footer.
+     */
+    .bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 65% 75% at 15% 18%, rgba(0,0,0,0.42) 0%, transparent 68%),
+        linear-gradient(160deg, rgba(0,0,0,0.18) 0%, transparent 50%),
+        linear-gradient(to bottom, transparent 45%, rgba(0,0,0,0.30) 100%);
+    }
+
+    /* ── Header ── */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      padding: 30px 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+    }
+
+    /*
+     * Logo image is filtered pure white.
+     * If the file is missing the <span> fallback is shown instead.
+     */
+    .logo-img {
+      height: 34px;
+      width: auto;
+      filter: brightness(0) invert(1) drop-shadow(0 2px 12px rgba(0,0,0,0.18));
+      display: block;
+    }
+
+    .logo-fallback {
+      display: none;
+      font-size: 23px;
+      font-weight: 900;
+      font-style: italic;
+      color: #ffffff;
+      letter-spacing: -0.6px;
+      text-shadow: 0 2px 24px rgba(0,0,0,0.22);
+      user-select: none;
+    }
+
+    /* ── Main content — anchored in the photo's negative space (upper-left) ── */
+    main {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding: max(108px, 16vh) 44px 0 44px;
+      /* Cap width to stay clear of the people on the right */
+      max-width: min(600px, 58vw);
+    }
+
+    /* ── Headline ── */
+    .headline {
+      font-size: clamp(54px, 6.8vw, 92px);
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -3.5px;
+      line-height: 0.94;
+      margin-bottom: 20px;
+      text-shadow:
+        0 1px 0 rgba(255,255,255,0.08),
+        0 6px 48px rgba(0,0,0,0.18);
+    }
+
+    /* ── Sub-headline ── */
+    .subheadline {
+      font-size: clamp(14px, 1.35vw, 17px);
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.80);
+      line-height: 1.6;
+      letter-spacing: 0.05px;
+      margin-bottom: 30px;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.28);
+    }
+
+    /* ── Social proof ── */
+    .social-proof {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 16px;
+    }
+
+    .avatars {
+      display: flex;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.88);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.22);
+      overflow: hidden;
+      flex-shrink: 0;
+      margin-left: -8px;
+    }
+
+    .avatar:first-child { margin-left: 0; }
+    .avatar-1 { background: linear-gradient(135deg, #f8acd8, #f06fbb); }
+    .avatar-2 { background: linear-gradient(135deg, #a8edea, #59a9f8); }
+    .avatar-3 { background: linear-gradient(135deg, #ffd98e, #fc9f6c); }
+
+    /* Tiny person silhouettes inside avatar circles */
+    .avatar::after {
+      content: '';
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(ellipse 50% 40% at 50% 35%, rgba(255,255,255,0.55) 0%, transparent 100%);
+    }
+
+    .social-text {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.78);
+      letter-spacing: 0.15px;
+      text-shadow: 0 1px 14px rgba(0,0,0,0.3);
+      white-space: nowrap;
+    }
+
+    /* ── Glassmorphic CTA bar ── */
+    .cta-bar {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      max-width: 430px;
+      background: rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(32px) saturate(200%) brightness(110%);
+      -webkit-backdrop-filter: blur(32px) saturate(200%) brightness(110%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 100px;
+      padding: 5px 5px 5px 22px;
+      box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.20),
+        0 2px 8px rgba(0, 0, 0, 0.12),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.06);
+    }
+
+    .cta-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: 'Inter', sans-serif;
+      font-size: 14.5px;
+      font-weight: 400;
+      color: #ffffff;
+      letter-spacing: 0.05px;
+      caret-color: rgba(255,255,255,0.8);
+      min-width: 0;
+    }
+
+    .cta-input::placeholder {
+      color: rgba(255, 255, 255, 0.50);
+    }
+
+    .cta-btn {
+      flex-shrink: 0;
+      background: #ffffff;
+      color: #080808;
+      border: none;
+      border-radius: 100px;
+      padding: 12px 20px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13.5px;
+      font-weight: 650;
+      letter-spacing: -0.25px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.16);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .cta-btn:hover {
+      background: rgba(255, 255, 255, 0.90);
+      transform: translateY(-1px);
+      box-shadow: 0 5px 20px rgba(0,0,0,0.22);
+    }
+
+    .cta-btn:active {
+      transform: translateY(0px);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.16);
+    }
+
+    /* ── Footer ── */
+    footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      padding: 20px 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-link {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.50);
+      text-decoration: none;
+      letter-spacing: 0.25px;
+      cursor: pointer;
+      transition: color 0.18s ease;
+    }
+
+    .footer-link:hover {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .footer-sep {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.22);
+      user-select: none;
+    }
+
+    .social-icons {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .icon-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.50);
+      cursor: pointer;
+      transition: color 0.18s ease, transform 0.18s ease;
+      text-decoration: none;
+    }
+
+    .icon-link:hover {
+      color: rgba(255, 255, 255, 0.88);
+      transform: translateY(-1px);
+    }
+
+    .icon-link svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* ── Micro-interaction: input focus ring ── */
+    .cta-bar:focus-within {
+      border-color: rgba(255, 255, 255, 0.38);
+      box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.22),
+        0 2px 8px rgba(0, 0, 0, 0.14),
+        0 0 0 3px rgba(255, 255, 255, 0.10),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.26),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.06);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Full-bleed background photo ── -->
+  <div class="bg"></div>
+
+  <!-- ── Header ── -->
+  <header>
+    <div class="logo-wrap">
+      <img
+        class="logo-img"
+        src="logo.png"
+        alt="Ripplet"
+        onerror="this.style.display='none'; document.getElementById('logo-fb').style.display='block'"
+      >
+      <span id="logo-fb" class="logo-fallback">Ripplet</span>
+    </div>
+  </header>
+
+  <!-- ── Main copy block — upper-left negative space ── -->
+  <main>
+    <h1 class="headline">Find Your<br>Crew.</h1>
+    <p class="subheadline">
+      Spontaneous campus hangouts,<br>
+      zero planning required.
+    </p>
+
+    <!-- Social proof -->
+    <div class="social-proof">
+      <div class="avatars">
+        <div class="avatar avatar-1"></div>
+        <div class="avatar avatar-2"></div>
+        <div class="avatar avatar-3"></div>
+      </div>
+      <span class="social-text">7,000+ students already inside.</span>
+    </div>
+
+    <!-- CTA glassmorphic pill -->
+    <div class="cta-bar">
+      <input
+        class="cta-input"
+        type="tel"
+        inputmode="tel"
+        placeholder="Enter phone number"
+        autocomplete="tel"
+        aria-label="Phone number"
+      >
+      <button class="cta-btn" type="button">Get App Link →</button>
+    </div>
+  </main>
+
+  <!-- ── Footer ── -->
+  <footer>
+    <div class="footer-left">
+      <a class="footer-link" href="mailto:hey@ripplet.app">Say Hey</a>
+      <div class="social-icons">
+
+        <!-- Instagram -->
+        <a class="icon-link" href="#" aria-label="Instagram" rel="noopener">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+               stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+            <circle cx="12" cy="12" r="4.2"/>
+            <circle cx="17.5" cy="6.5" r="0.9" fill="currentColor" stroke="none"/>
+          </svg>
+        </a>
+
+        <!-- TikTok -->
+        <a class="icon-link" href="#" aria-label="TikTok" rel="noopener">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88
+                     2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.34
+                     6.34 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34
+                     0 0 0 6.33-6.34V9.02a8.16 8.16 0 0 0 4.77 1.52V7.1a4.85 4.85 0 0 1-1-.41z"/>
+          </svg>
+        </a>
+
+      </div>
+    </div>
+
+    <div class="footer-right">
+      <a class="footer-link" href="#">Privacy</a>
+      <span class="footer-sep">|</span>
+      <a class="footer-link" href="#">Terms</a>
+    </div>
+  </footer>
+
+</body>
+</html>
