@@ -32,7 +32,21 @@
       background-size: cover;
       background-position: center center;
       background-repeat: no-repeat;
-      background-color: #b8bdb8; /* fallback if image missing */
+      /*
+       * Fallback gradient: approximates the photo palette
+       * (light concrete top → dark teal water bottom)
+       * so the layout reads clearly even without the image file.
+       */
+      background-color: #c4c8c3;
+      background-image: url('background.jpg'),
+        linear-gradient(
+          to bottom,
+          #d6d9d4 0%,
+          #c8ccc6 32%,
+          #1f3d3a 40%,
+          #0e2828 58%,
+          #071818 100%
+        );
       z-index: 0;
     }
 
