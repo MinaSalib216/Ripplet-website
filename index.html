@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Ripplet — See where the night goes.</title>
+    <meta name="description" content="No plans. No pressure. Just see who's out and drop in." />
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Premium cinematic sans-serif: Satoshi (with graceful system fallback) -->
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@500,700,900&display=swap" rel="stylesheet" />
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Satoshi', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+
+    <style>
+        /* Lock the experience to a single, non-scrolling cinematic viewport */
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; }
+    </style>
+</head>
+
+<body class="relative h-screen w-screen overflow-hidden bg-black font-sans text-white antialiased">
+
+    <!-- Fixed, full-screen background photograph -->
+    <img
+        src="assets/background.jpg"
+        alt=""
+        aria-hidden="true"
+        class="fixed inset-0 -z-20 h-screen w-screen bg-center object-cover object-center"
+    />
+
+    <!-- Subtle cinematic scrim for legibility (flat, no glow) -->
+    <div class="fixed inset-0 -z-10 bg-gradient-to-b from-black/40 via-black/10 to-black/50"></div>
+
+    <!-- TOP: nothing but the Ripplet logo, clean and minimal -->
+    <header class="absolute inset-x-0 top-0 z-10 flex justify-center pt-8 sm:pt-10">
+        <img src="assets/logo.png" alt="Ripplet" class="h-9 w-auto select-none sm:h-11" />
+    </header>
+
+    <!-- CENTER: dead-center cinematic typography -->
+    <main class="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center">
+        <h1 class="max-w-5xl text-balance text-5xl font-medium leading-[0.95] -tracking-tight text-white drop-shadow-sm sm:text-6xl md:text-7xl lg:text-8xl">
+            See where the night goes.
+        </h1>
+        <p class="mt-6 max-w-xl text-base font-medium leading-relaxed tracking-tight text-white/60 sm:mt-7 sm:text-lg">
+            No plans. No pressure. Just see who's out and drop in.
+        </p>
+    </main>
+
+    <!-- BOTTOM-MIDDLE: matte glass "Get the App" CTA, hovering above the bottom edge -->
+    <footer class="absolute inset-x-0 bottom-0 z-10 flex justify-center pb-10 sm:pb-12">
+        <a
+            href="#"
+            class="rounded-full border border-white/20 bg-white/10 px-8 py-3.5 text-sm font-medium tracking-tight text-white backdrop-blur-md transition-colors duration-300 hover:bg-white/20 sm:text-base"
+        >
+            Get the App
+        </a>
+    </footer>
+
+</body>
+</html>
